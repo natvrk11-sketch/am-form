@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>สนใจบริการ · อาหมวยการตลาด</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,300;0,400;0,500;0,600;0,700;1,800&display=swap" rel="stylesheet">
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+/* LIFF lead form for LINE OA อาหมวยการตลาด. Opens as a half/tall sheet inside LINE.
+   Posts {nick, services[], brand, phone, lineId, lineName} to the Apps Script web app. */
+:root{--red:#86000f;--red2:#c0141f;--gold:#e9c27a;--yellow:#ffd21f;--ink:#1d1d26;--muted:#6b6b78;--line:#e7e2dc;--bg:#fbf7f2}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Kanit',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+.head{background:linear-gradient(120deg,var(--red) 0%,var(--red2) 70%,#e2401c 100%);color:#fff;padding:18px 20px 22px;position:relative;overflow:hidden}
+.head:after{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;border:28px solid rgba(255,255,255,.08)}
+.logo{font-style:italic;font-weight:800;font-size:17px;line-height:.92;opacity:.95}
+.head h1{font-size:24px;font-weight:600;margin-top:12px;line-height:1.2}
+.head p{font-size:14.5px;font-weight:300;color:#ffe3dc;margin-top:4px}
+form{padding:18px 18px 28px;display:grid;gap:18px}
+label.f{display:grid;gap:7px;font-size:15px;font-weight:500}
+label.f span{color:var(--red2)}
+input[type=text],input[type=tel]{font:inherit;font-size:16px;font-weight:400;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;outline:none;transition:border-color .15s}
+input:focus{border-color:var(--red2)}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0}
+.chip b{display:flex;align-items:center;gap:8px;height:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:14.5px;font-weight:500;line-height:1.2;transition:all .15s}
+.chip b:before{content:"";flex:none;width:18px;height:18px;border-radius:6px;border:1.5px solid #c9c2ba;background:#fff}
+.chip input:checked+b{border-color:var(--red2);background:#fff1ef;color:var(--red)}
+.chip input:checked+b:before{background:var(--red2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3L15 7' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat;border-color:var(--red2)}
+.err{font-size:13px;color:var(--red2);min-height:0;display:none}
+.err.on{display:block}
+button{font:inherit;font-size:18px;font-weight:600;color:#fff;border:0;border-radius:40px;padding:14px;background:linear-gradient(90deg,var(--red),var(--red2));box-shadow:0 6px 0 #5a000a;cursor:pointer}
+button:disabled{opacity:.6}
+.note{font-size:12.5px;color:var(--muted);text-align:center;margin-top:-6px}
+.done{display:none;padding:56px 24px;text-align:center}
+.done .ok{width:76px;height:76px;margin:0 auto;border-radius:50%;background:#e9f8ee;display:grid;place-items:center}
+.done h2{font-size:24px;font-weight:600;margin-top:16px}
+.done p{font-size:15px;color:var(--muted);margin-top:6px;line-height:1.5}
+body.sent form{display:none}body.sent .done{display:block}
+</style></head><body>
+<div class="head">
+  <div class="logo">อาหมวย<br>การตลาด</div>
+  <h1>สนใจบริการของเรา</h1>
+  <p>กรอกข้อมูลสั้นๆ ทีมงานจะติดต่อกลับโดยเร็วค่ะ</p>
+</div>
+
+<form id="f" novalidate>
+  <label class="f">ชื่อเล่น <input type="text" name="nick" autocomplete="nickname" placeholder="เช่น มิ้นท์" required></label>
+  <div class="f" style="display:grid;gap:7px;font-size:15px;font-weight:500">บริการที่สนใจ <small style="font-weight:300;color:var(--muted);font-size:13px;margin-top:-4px">เลือกได้มากกว่า 1 ข้อ</small>
+    <div class="chips" id="chips"></div>
+    <div class="err" id="e-svc">กรุณาเลือกอย่างน้อย 1 บริการ</div>
+  </div>
+  <label class="f">ชื่อแบรนด์ / ธุรกิจ <input type="text" name="brand" placeholder="เช่น ร้านขนมบ้านมิ้นท์" required></label>
+  <label class="f">เบอร์ติดต่อกลับ <input type="tel" name="phone" inputmode="numeric" autocomplete="tel" placeholder="08x-xxx-xxxx" required>
+    <div class="err" id="e-phone">กรุณาใส่เบอร์โทร 9-10 หลัก</div></label>
+  <div class="err" id="e-all" style="text-align:center">กรุณากรอกให้ครบทุกช่องนะคะ</div>
+  <button id="go" type="submit">ส่งข้อมูล</button>
+  <div class="note">ข้อมูลนี้ใช้เพื่อติดต่อกลับเรื่องบริการเท่านั้น</div>
+</form>
+
+<div class="done">
+  <div class="ok"><svg width="40" height="40" viewBox="0 0 20 20"><path d="M5 10.5l3.2 3L15 7" fill="none" stroke="#06a74a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <h2>ได้รับข้อมูลแล้วค่ะ</h2>
+  <p>ขอบคุณที่สนใจนะคะ 🙏<br>ทีมงานจะติดต่อกลับโดยเร็วที่สุดค่ะ</p>
+</div>
+
+<script>
+const LIFF_ID = '';        // filled after the LIFF app is created
+const ENDPOINT = '';       // Apps Script web app URL (doPost)
+const SERVICES = ['ปรึกษาตัวต่อตัว','คอนเทนต์ครบวงจร','คลาสเรียนออนไลน์','การตลาดออนไลน์รายเดือน','การตลาดด้วย KOL','เทรนองค์กร & บรรยาย'];
+
+// ?s=1..6 pre-ticks the service the customer came from (LIFF keeps the query in liff.state)
+const q = new URLSearchParams(location.search);
+const st = q.get('liff.state'); const pre = q.get('s') || (st && new URLSearchParams(st.replace(/^[^?]*\?/, '')).get('s'));
+document.getElementById('chips').innerHTML = SERVICES.map((s, i) =>
+  `<label class="chip"><input type="checkbox" name="svc" value="${s}"${String(i + 1) === pre ? ' checked' : ''}><b>${s}</b></label>`).join('');
+
+let profile = {};
+if (LIFF_ID && window.liff) liff.init({ liffId: LIFF_ID }).then(async () => {
+  if (liff.isLoggedIn()) profile = await liff.getProfile().catch(() => ({}));
+}).catch(() => {});
+
+const f = document.getElementById('f'), on = (id, v) => document.getElementById(id).classList.toggle('on', v);
+f.addEventListener('submit', async e => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(f));
+  const svc = [...f.querySelectorAll('[name=svc]:checked')].map(x => x.value);
+  const phone = (d.phone || '').replace(/\D/g, '');
+  const okPhone = /^0\d{8,9}$/.test(phone);
+  on('e-svc', !svc.length); on('e-phone', !!d.phone && !okPhone);
+  on('e-all', !d.nick.trim() || !d.brand.trim() || !d.phone);
+  if (!svc.length || !okPhone || !d.nick.trim() || !d.brand.trim()) return;
+
+  const btn = document.getElementById('go'); btn.disabled = true; btn.textContent = 'กำลังส่ง...';
+  const body = { type: 'lead', nick: d.nick.trim(), services: svc, brand: d.brand.trim(), phone,
+                 lineId: profile.userId || '', lineName: profile.displayName || '' };
+  try {
+    if (ENDPOINT) await fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body) });
+  } catch (_) {}
+  document.body.classList.add('sent');
+  if (window.liff && liff.isInClient && liff.isInClient()) {
+    liff.sendMessages([{ type: 'text', text: `ส่งข้อมูลแล้วค่ะ ✅\nสนใจ: ${svc.join(', ')}` }]).catch(() => {})
+      .finally(() => setTimeout(() => liff.closeWindow(), 1600));
+  }
+});
+</script>
+</body></html>
