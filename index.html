@@ -99,7 +99,9 @@ f.addEventListener('submit', async e => {
   } catch (_) {}
   document.body.classList.add('sent');
   if (window.liff && liff.isInClient && liff.isInClient()) {
-    liff.sendMessages([{ type: 'text', text: `ส่งข้อมูลแล้วค่ะ ✅\nสนใจ: ${svc.join(', ')}` }]).catch(() => {})
+    // the summary stays in the chat, so the owner sees it in OA Manager next to the conversation
+    const phoneTxt = phone.replace(/^(\d{3})(\d{3})(\d+)$/, '$1-$2-$3');
+    liff.sendMessages([{ type: 'text', text: `ส่งข้อมูลแล้วค่ะ ✅\nชื่อเล่น: ${body.nick}\nสนใจ: ${svc.join(', ')}\nแบรนด์: ${body.brand}\nเบอร์: ${phoneTxt}` }]).catch(() => {})
       .finally(() => setTimeout(() => liff.closeWindow(), 1600));
   }
 });
